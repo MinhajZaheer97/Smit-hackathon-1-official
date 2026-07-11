@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Login — MaintainIQ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">IQ</span>
+        MaintainIQ
+      </a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <a class="btn btn-outline" href="index.html">Back to Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="card auth-card">
+      <div class="card-body">
+        <h1 class="auth-title">Staff Login</h1>
+        <p class="auth-subtitle">Select your role to access your dashboard.</p>
+
+        <form id="login-form" autocomplete="off">
+          <div class="role-toggle" role="radiogroup" aria-label="Select role">
+            <button type="button" class="role-option selected" data-role="admin" aria-pressed="true">Admin</button>
+            <button type="button" class="role-option" data-role="technician" aria-pressed="false">Technician</button>
+          </div>
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input class="form-control" id="username" type="text" placeholder="Enter your name" required />
+          </div>
+
+          <div class="form-group" id="tech-select-group" style="display:none;">
+            <label for="tech-name">Technician Profile</label>
+            <select class="form-control" id="tech-name">
+              <option value="muslim">muslim</option>
+              <option value="minhaj">minhaj</option>
+              <option value="abdul rehman">abdul rehman</option>
+            </select>
+            <p class="form-hint">Issues are assigned to specific technician profiles.</p>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input class="form-control" id="password" type="password" placeholder="Any password works (demo)" required />
+          </div>
+
+          <button class="btn btn-primary btn-block" type="submit">Login</button>
+        </form>
+
+        <p class="demo-note">Demo mode: authentication is simulated. Your role is stored in the browser session only.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var selectedRole = 'admin';
+      var roleButtons = document.querySelectorAll('.role-option');
+      var techGroup = document.getElementById('tech-select-group');
+      var usernameInput = document.getElementById('username');
+
+      roleButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedRole = btn.getAttribute('data-role');
+          roleButtons.forEach(function (b) {
+            b.classList.toggle('selected', b === btn);
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          techGroup.style.display = selectedRole === 'technician' ? 'block' : 'none';
+          usernameInput.closest('.form-group').style.display = selectedRole === 'technician' ? 'none' : 'block';
+          if (selectedRole === 'technician') {
+            usernameInput.removeAttribute('required');
+          } else {
+            usernameInput.setAttribute('required', '');
+          }
+        });
+      });
+
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name;
+        if (selectedRole === 'technician') {
+          name = document.getElementById('tech-name').value;
+        } else {
+          name = usernameInput.value.trim() || 'Admin';
+        }
+        MIQ.login(selectedRole, name);
+        window.location.href = selectedRole === 'admin' ? 'admin.html' : 'technician.html';
+      });
+    })();
+  </script>
+</body>
+</html>

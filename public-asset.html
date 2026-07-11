@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Asset Details — MaintainIQ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">IQ</span>
+        MaintainIQ
+      </a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <a class="btn btn-outline btn-sm" href="index.html">Home</a>
+        <a class="btn btn-primary btn-sm" href="login.html">Staff Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-wrap">
+    <!-- Not found state -->
+    <section id="not-found" style="display:none;">
+      <div class="card" style="max-width:520px; margin:40px auto;">
+        <div class="card-body empty-state">
+          <div class="empty-icon" aria-hidden="true">?</div>
+          <h1 style="font-size:1.2rem; margin-bottom:8px;">Asset Not Found</h1>
+          <p style="margin-bottom:20px;">We couldn&apos;t find an asset with that code. Please check the QR code or asset code and try again.</p>
+          <a class="btn btn-primary" href="index.html">Back to Home</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Asset content -->
+    <section id="asset-content" style="display:none;">
+      <div class="asset-hero">
+        <div>
+          <p class="text-muted" style="font-size:0.85rem; font-weight:600; letter-spacing:0.05em; text-transform:uppercase;">Public Asset Record</p>
+          <h1 id="asset-name"></h1>
+          <div class="asset-meta">
+            <span><strong>Code:</strong> <span id="asset-code"></span></span>
+            <span><strong>Category:</strong> <span id="asset-category"></span></span>
+            <span><strong>Location:</strong> <span id="asset-location"></span></span>
+            <span><strong>Registered:</strong> <span id="asset-registered"></span></span>
+          </div>
+        </div>
+        <span id="asset-status" class="badge badge-neutral" style="font-size:0.9rem; padding:8px 18px;"></span>
+      </div>
+
+      <div class="two-col">
+        <!-- Timeline -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Maintenance History</h2>
+            <span class="badge badge-neutral" id="history-count"></span>
+          </div>
+          <div class="card-body">
+            <ul class="timeline" id="timeline"></ul>
+          </div>
+        </div>
+
+        <!-- Report issue -->
+        <div class="card" style="align-self:start;">
+          <div class="card-header">
+            <h2>Report an Issue</h2>
+          </div>
+          <div class="card-body">
+            <form id="report-form" autocomplete="off">
+              <div class="form-group">
+                <label for="reporter-name">Your Name (optional)</label>
+                <input class="form-control" id="reporter-name" type="text" placeholder="e.g. Priya S." />
+              </div>
+              <div class="form-group">
+                <label for="issue-description">Describe the Problem</label>
+                <textarea class="form-control" id="issue-description" placeholder="What&apos;s wrong with this asset?" required></textarea>
+              </div>
+              <button class="btn btn-accent btn-block" type="submit">Submit Issue Report</button>
+            </form>
+            <div id="report-success" style="display:none; margin-top:16px;" class="demo-note">
+              Issue submitted successfully. Reference number: <strong id="issue-ref"></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">MaintainIQ — Public asset record. No login required to view or report.</div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get('code');
+      var asset = MIQ.getAssetByCode(code);
+
+      var notFound = document.getElementById('not-found');
+      var content = document.getElementById('asset-content');
+
+      if (!asset) {
+        notFound.style.display = 'block';
+        return;
+      }
+      content.style.display = 'block';
+
+      function render() {
+        asset = MIQ.getAssetByCode(code);
+        document.title = asset.name + ' — MaintainIQ';
+        document.getElementById('asset-name').textContent = asset.name;
+        document.getElementById('asset-code').textContent = asset.code;
+        document.getElementById('asset-category').textContent = asset.category;
+        document.getElementById('asset-location').textContent = asset.location;
+        document.getElementById('asset-registered').textContent = MIQ.formatDate(asset.registeredAt);
+
+        var statusEl = document.getElementById('asset-status');
+        statusEl.textContent = asset.status;
+        statusEl.className = MIQ.statusBadgeClass(asset.status);
+        statusEl.style.fontSize = '0.9rem';
+        statusEl.style.padding = '8px 18px';
+
+        // Timeline (newest first)
+        var timeline = document.getElementById('timeline');
+        timeline.innerHTML = '';
+        var history = asset.history.slice().reverse();
+        document.getElementById('history-count').textContent = history.length + ' entries';
+
+        history.forEach(function (entry) {
+          var li = document.createElement('li');
+          li.className = 'timeline-item';
+          var notesHtml = entry.notes
+            ? '<div class="tl-notes">' + MIQ.escapeHtml(entry.notes) + '</div>'
+            : '';
+          li.innerHTML =
+            '<div class="tl-action">' + MIQ.escapeHtml(entry.action) + '</div>' +
+            '<div class="tl-meta">' + MIQ.escapeHtml(entry.actor) + ' &middot; ' + MIQ.formatDate(entry.timestamp) + '</div>' +
+            notesHtml;
+          timeline.appendChild(li);
+        });
+      }
+
+      document.getElementById('report-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var description = document.getElementById('issue-description').value.trim();
+        var reporter = document.getElementById('reporter-name').value.trim() || 'Anonymous';
+        if (!description) return;
+
+        var result = MIQ.reportIssue(asset.code, description, reporter);
+        if (result.ok) {
+          this.reset();
+          document.getElementById('issue-ref').textContent = result.issue.number;
+          document.getElementById('report-success').style.display = 'block';
+          MIQ.toast('Issue reported. Asset flagged as "Issue Reported".', 'success');
+          render();
+        } else {
+          MIQ.toast(result.error, 'error');
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

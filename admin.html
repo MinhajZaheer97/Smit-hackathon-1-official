@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>Admin Dashboard — MaintainIQ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">IQ</span>
+        MaintainIQ
+      </a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <span class="nav-user">
+          <span id="user-name"></span>
+          <span class="role-chip">Admin</span>
+        </span>
+        <button class="btn btn-outline btn-sm" id="btn-logout" type="button">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-wrap">
+    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-subtitle">Manage assets, QR codes, and issue assignments.</p>
+      </div>
+      <button class="btn btn-danger btn-sm" id="btn-reset" type="button">Reset Demo Data</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total Assets</div><div class="stat-value" id="stat-assets">0</div></div>
+      <div class="stat-card"><div class="stat-label">Operational</div><div class="stat-value" id="stat-operational">0</div></div>
+      <div class="stat-card"><div class="stat-label">Open Issues</div><div class="stat-value" id="stat-open">0</div></div>
+      <div class="stat-card"><div class="stat-label">Resolved Issues</div><div class="stat-value" id="stat-resolved">0</div></div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="assets" role="tab" aria-selected="true">Assets</button>
+      <button class="tab-btn" data-tab="register" role="tab" aria-selected="false">Register Asset</button>
+      <button class="tab-btn" data-tab="issues" role="tab" aria-selected="false">Reported Issues</button>
+    </div>
+
+    <!-- ============ ASSETS TAB ============ -->
+    <section class="tab-panel active" id="tab-assets" role="tabpanel">
+      <div class="toolbar">
+        <input class="form-control" id="asset-search" type="text" placeholder="Search by name, code, or location..." aria-label="Search assets" />
+        <select class="form-control" id="asset-filter" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          <option value="Operational">Operational</option>
+          <option value="Issue Reported">Issue Reported</option>
+          <option value="Under Inspection">Under Inspection</option>
+          <option value="Under Maintenance">Under Maintenance</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="assets-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="assets-empty" style="display:none;">
+          <div class="empty-icon" aria-hidden="true">▣</div>
+          <p>No assets match your search.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ REGISTER TAB ============ -->
+    <section class="tab-panel" id="tab-register" role="tabpanel">
+      <div class="card" style="max-width: 620px;">
+        <div class="card-header"><h2>Register New Asset</h2></div>
+        <div class="card-body">
+          <form id="register-form" autocomplete="off">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-code">Asset Code</label>
+                <input class="form-control" id="reg-code" type="text" placeholder="e.g. AST-2001" required />
+                <p class="form-error" id="reg-code-error"></p>
+              </div>
+              <div class="form-group">
+                <label for="reg-name">Asset Name</label>
+                <input class="form-control" id="reg-name" type="text" placeholder="e.g. Lab Printer 07" required />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="reg-category">Category</label>
+                <select class="form-control" id="reg-category" required>
+                  <option value="Electronics">Electronics</option>
+                  <option value="HVAC">HVAC</option>
+                  <option value="Appliances">Appliances</option>
+                  <option value="Machinery">Machinery</option>
+                  <option value="Safety">Safety</option>
+                  <option value="Furniture">Furniture</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reg-location">Location</label>
+                <input class="form-control" id="reg-location" type="text" placeholder="e.g. Block A - Room 105" required />
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Register Asset</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ISSUES TAB ============ -->
+    <section class="tab-panel" id="tab-issues" role="tabpanel">
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Issue #</th>
+                <th>Asset</th>
+                <th>Description</th>
+                <th>Reported</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="issues-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="issues-empty" style="display:none;">
+          <div class="empty-icon" aria-hidden="true">⚑</div>
+          <p>No issues have been reported yet.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- QR Modal -->
+  <div class="modal-overlay" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="qr-modal-title">Asset QR Code</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="text-align:center; font-weight:600;" id="qr-asset-name"></p>
+        <div class="qr-holder" id="qr-holder"></div>
+        <p class="qr-caption" id="qr-url"></p>
+        <a class="btn btn-outline btn-block" id="qr-open-link" href="#" target="_blank" rel="noopener" style="margin-top:16px;">Open Public Page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Modal -->
+  <div class="modal-overlay" id="assign-modal" role="dialog" aria-modal="true" aria-labelledby="assign-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="assign-modal-title">Assign Technician</h3>
+        <button class="modal-close" type="button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom:16px;" id="assign-issue-info"></p>
+        <div class="form-group">
+          <label for="assign-tech">Technician</label>
+          <select class="form-control" id="assign-tech"></select>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-confirm-assign" type="button">Assign Issue</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // -------- Route guard --------
+      var session = MIQ.requireRole('admin');
+      if (!session) return;
+      document.getElementById('user-name').textContent = session.name;
+
+      document.getElementById('btn-logout').addEventListener('click', MIQ.logout);
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        if (confirm('Reset all demo data? This clears every asset, issue, and history record.')) {
+          MIQ.resetDemoData();
+          MIQ.toast('Demo data has been reset.', 'success');
+          renderAll();
+        }
+      });
+
+      // -------- Tabs --------
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      tabButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tabButtons.forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach(function (panel) {
+            panel.classList.toggle('active', panel.id === 'tab-' + btn.getAttribute('data-tab'));
+          });
+        });
+      });
+
+      // -------- Modals --------
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModals() {
+        document.querySelectorAll('.modal-overlay').forEach(function (m) { m.classList.remove('open'); });
+      }
+      document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+        btn.addEventListener('click', closeModals);
+      });
+      document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
+        overlay.addEventListener('click', function (e) {
+          if (e.target === overlay) closeModals();
+        });
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModals();
+      });
+
+      // -------- Stats --------
+      function renderStats() {
+        var assets = MIQ.getAssets();
+        var issues = MIQ.getIssues();
+        document.getElementById('stat-assets').textContent = assets.length;
+        document.getElementById('stat-operational').textContent = assets.filter(function (a) {
+          return a.status === MIQ.STATUSES.OPERATIONAL;
+        }).length;
+        document.getElementById('stat-open').textContent = issues.filter(function (i) {
+          return i.status !== 'Resolved';
+        }).length;
+        document.getElementById('stat-resolved').textContent = issues.filter(function (i) {
+          return i.status === 'Resolved';
+        }).length;
+      }
+
+      // -------- Assets table --------
+      var searchInput = document.getElementById('asset-search');
+      var filterSelect = document.getElementById('asset-filter');
+
+      function renderAssets() {
+        var query = searchInput.value.trim().toLowerCase();
+        var statusFilter = filterSelect.value;
+        var assets = MIQ.getAssets().filter(function (a) {
+          var matchesQuery = !query ||
+            a.name.toLowerCase().indexOf(query) !== -1 ||
+            a.code.toLowerCase().indexOf(query) !== -1 ||
+            a.location.toLowerCase().indexOf(query) !== -1;
+          var matchesStatus = !statusFilter || a.status === statusFilter;
+          return matchesQuery && matchesStatus;
+        });
+
+        var tbody = document.getElementById('assets-tbody');
+        var empty = document.getElementById('assets-empty');
+        tbody.innerHTML = '';
+        empty.style.display = assets.length === 0 ? 'block' : 'none';
+
+        assets.forEach(function (a) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + MIQ.escapeHtml(a.code) + '</strong></td>' +
+            '<td>' + MIQ.escapeHtml(a.name) + '</td>' +
+            '<td>' + MIQ.escapeHtml(a.category) + '</td>' +
+            '<td>' + MIQ.escapeHtml(a.location) + '</td>' +
+            '<td><span class="' + MIQ.statusBadgeClass(a.status) + '">' + MIQ.escapeHtml(a.status) + '</span></td>' +
+            '<td><div class="actions-cell">' +
+              '<button class="btn btn-outline btn-sm" data-qr="' + MIQ.escapeHtml(a.code) + '" type="button">View QR</button>' +
+              '<a class="btn btn-outline btn-sm" href="public-asset.html?code=' + encodeURIComponent(a.code) + '">Public Page</a>' +
+            '</div></td>';
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('[data-qr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            showQr(btn.getAttribute('data-qr'));
+          });
+        });
+      }
+
+      searchInput.addEventListener('input', renderAssets);
+      filterSelect.addEventListener('change', renderAssets);
+
+      // -------- QR generation --------
+      function showQr(code) {
+        var asset = MIQ.getAssetByCode(code);
+        if (!asset) return;
+        var url = window.location.origin + '/public-asset.html?code=' + encodeURIComponent(asset.code);
+        var holder = document.getElementById('qr-holder');
+        holder.innerHTML = '';
+        new QRCode(holder, {
+          text: url,
+          width: 200,
+          height: 200,
+          colorDark: '#0f4c81',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        document.getElementById('qr-asset-name').textContent = asset.name + ' (' + asset.code + ')';
+        document.getElementById('qr-url').textContent = url;
+        document.getElementById('qr-open-link').setAttribute('href', url);
+        openModal('qr-modal');
+      }
+
+      // -------- Register asset --------
+      document.getElementById('register-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var codeError = document.getElementById('reg-code-error');
+        codeError.classList.remove('visible');
+
+        var asset = {
+          code: document.getElementById('reg-code').value.trim().toUpperCase(),
+          name: document.getElementById('reg-name').value.trim(),
+          category: document.getElementById('reg-category').value,
+          location: document.getElementById('reg-location').value.trim()
+        };
+
+        var result = MIQ.addAsset(asset);
+        if (!result.ok) {
+          codeError.textContent = result.error;
+          codeError.classList.add('visible');
+          MIQ.toast(result.error, 'error');
+          return;
+        }
+
+        this.reset();
+        MIQ.toast('Asset "' + asset.name + '" registered successfully.', 'success');
+        renderAll();
+        showQr(asset.code);
+      });
+
+      // -------- Issues table --------
+      var pendingAssignIssue = null;
+
+      function renderIssues() {
+        var issues = MIQ.getIssues().slice().reverse();
+        var tbody = document.getElementById('issues-tbody');
+        var empty = document.getElementById('issues-empty');
+        tbody.innerHTML = '';
+        empty.style.display = issues.length === 0 ? 'block' : 'none';
+
+        issues.forEach(function (iss) {
+          var tr = document.createElement('tr');
+          var assignCell;
+          if (iss.status === 'Resolved') {
+            assignCell = '<span class="text-muted">—</span>';
+          } else if (iss.assignedTo) {
+            assignCell = '<button class="btn btn-outline btn-sm" data-assign="' + MIQ.escapeHtml(iss.number) + '" type="button">Reassign</button>';
+          } else {
+            assignCell = '<button class="btn btn-primary btn-sm" data-assign="' + MIQ.escapeHtml(iss.number) + '" type="button">Assign</button>';
+          }
+          tr.innerHTML =
+            '<td><strong>' + MIQ.escapeHtml(iss.number) + '</strong></td>' +
+            '<td>' + MIQ.escapeHtml(iss.assetName) + '<br /><span class="text-muted" style="font-size:0.8rem;">' + MIQ.escapeHtml(iss.assetCode) + '</span></td>' +
+            '<td style="max-width:260px;">' + MIQ.escapeHtml(iss.description) + '</td>' +
+            '<td style="font-size:0.85rem;">' + MIQ.formatDate(iss.reportedAt) + '<br /><span class="text-muted">by ' + MIQ.escapeHtml(iss.reporter) + '</span></td>' +
+            '<td><span class="' + MIQ.statusBadgeClass(iss.status) + '">' + MIQ.escapeHtml(iss.status) + '</span></td>' +
+            '<td>' + (iss.assignedTo ? MIQ.escapeHtml(iss.assignedTo) : '<span class="text-muted">Unassigned</span>') + '</td>' +
+            '<td>' + assignCell + '</td>';
+          tbody.appendChild(tr);
+        });
+
+        tbody.querySelectorAll('[data-assign]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openAssignModal(btn.getAttribute('data-assign'));
+          });
+        });
+      }
+
+      function openAssignModal(issueNumber) {
+        pendingAssignIssue = issueNumber;
+        var issue = MIQ.getIssues().find(function (i) { return i.number === issueNumber; });
+        if (!issue) return;
+        document.getElementById('assign-issue-info').innerHTML =
+          'Assign <strong>' + MIQ.escapeHtml(issue.number) + '</strong> — ' +
+          MIQ.escapeHtml(issue.assetName) + ' (' + MIQ.escapeHtml(issue.assetCode) + ')';
+        var select = document.getElementById('assign-tech');
+        select.innerHTML = '';
+        MIQ.TECHNICIANS.forEach(function (t) {
+          var opt = document.createElement('option');
+          opt.value = t;
+          opt.textContent = t;
+          select.appendChild(opt);
+        });
+        if (issue.assignedTo) select.value = issue.assignedTo;
+        openModal('assign-modal');
+      }
+
+      document.getElementById('btn-confirm-assign').addEventListener('click', function () {
+        if (!pendingAssignIssue) return;
+        var tech = document.getElementById('assign-tech').value;
+        var result = MIQ.assignIssue(pendingAssignIssue, tech);
+        if (result.ok) {
+          MIQ.toast('Issue ' + pendingAssignIssue + ' assigned to ' + tech + '.', 'success');
+        } else {
+          MIQ.toast(result.error, 'error');
+        }
+        pendingAssignIssue = null;
+        closeModals();
+        renderAll();
+      });
+
+      // -------- Render everything --------
+      function renderAll() {
+        renderStats();
+        renderAssets();
+        renderIssues();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "maintainiq",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "serve -l 3000 --no-clipboard .",
+    "build": "echo 'Static site - no build step required'"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  }
+}

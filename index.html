@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MaintainIQ — AI-Powered QR Maintenance & Asset History Platform. Scan, report, and track asset maintenance in real time." />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>MaintainIQ — QR Maintenance &amp; Asset History Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-logo" aria-hidden="true">IQ</span>
+        MaintainIQ
+      </a>
+      <nav class="nav-actions" aria-label="Main navigation">
+        <a class="btn btn-primary" href="login.html">Go to Login Page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>AI-Powered QR Maintenance &amp; Asset History Platform</h1>
+        <p>Scan a QR code on any asset to instantly view its status, full maintenance timeline, and report issues — no login required.</p>
+        <form class="hero-lookup" id="lookup-form" autocomplete="off">
+          <label class="sr-hidden" for="asset-code-input" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Asset code</label>
+          <input class="form-control" id="asset-code-input" type="text" placeholder="Enter Asset Code (e.g. AST-1001)" required />
+          <button class="btn btn-accent" type="submit">View Asset Status</button>
+        </form>
+        <p id="lookup-error" style="color:#fecaca; margin-top:12px; font-size:0.9rem; display:none;">Asset not found. Please check the code and try again.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="features-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">▣</div>
+          <h3>QR-Based Asset Access</h3>
+          <p>Every asset gets an auto-generated QR code linking to its public status page — scan and go, no app installs.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">⚑</div>
+          <h3>Instant Issue Reporting</h3>
+          <p>Anyone can report a problem directly from an asset&apos;s page. Admins triage and assign to the right technician.</p>
+        </article>
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">≡</div>
+          <h3>Immutable History Timeline</h3>
+          <p>Every status change, assignment, and repair is logged with actor and timestamp for a complete audit trail.</p>
+        </article>
+      </div>
+
+      <div class="card" style="margin-bottom: 48px;">
+        <div class="card-header">
+          <h2>How It Works</h2>
+        </div>
+        <div class="card-body">
+          <ol style="padding-left: 20px; display: grid; gap: 10px; font-size: 0.95rem;">
+            <li><strong>Admin registers assets</strong> and prints their unique QR codes.</li>
+            <li><strong>Anyone scans the QR</strong> (or enters the asset code above) to view its live status and history.</li>
+            <li><strong>Issues get reported</strong> publicly and the asset is flagged automatically.</li>
+            <li><strong>Admin assigns a technician</strong>, who inspects, maintains, and resolves with full maintenance logs.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">MaintainIQ — Hackathon Prototype. All data is stored locally in your browser.</div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      var form = document.getElementById('lookup-form');
+      var input = document.getElementById('asset-code-input');
+      var errorEl = document.getElementById('lookup-error');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var code = input.value.trim();
+        if (!code) return;
+        var asset = MIQ.getAssetByCode(code);
+        if (asset) {
+          window.location.href = 'public-asset.html?code=' + encodeURIComponent(asset.code);
+        } else {
+          errorEl.style.display = 'block';
+        }
+      });
+
+      input.addEventListener('input', function () {
+        errorEl.style.display = 'none';
+      });
+    })();
+  </script>
+</body>
+</html>
